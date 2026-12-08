@@ -81,6 +81,7 @@ heavy-rules-card-engineering/
 - [10-regex-creation-and-ui-patterns.md](references/10-regex-creation-and-ui-patterns.md)：通用 RPG 正则 4 层架构、安全源码铁律与 `regex_builder.mjs` 创建器指南
 - [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 23 项创作与工程避坑总清单**
 - [12-character-creator-and-opening-selector.md](references/12-character-creator-and-opening-selector.md)：**大世界角色创建器与开局选择器架构**（8 步向导、Swipe 切换、MVU 写入与动态开关世界书）
+- [13-ecosystem-components-and-sandbox.md](references/13-ecosystem-components-and-sandbox.md)：**大世界生态组件与离线沙盒**（创意工坊 MOD 宿主、本地 UI 沙盒、三合一悬浮窗、交互地图、自动升级/产业结算与叙事减负守护）
 
 ### 第三部分：官方 API 与宏参考（酒馆助手 / SillyTavern）
 - [sillytavern-macros.md](references/sillytavern-macros.md)：SillyTavern 内置宏指令全量文档（`{{char}}`、`{{getvar}}`、`{{addvar}}` 等）
