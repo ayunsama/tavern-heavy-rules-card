@@ -82,10 +82,25 @@ console.log(`\n🔍 [重规则卡发布门禁] 目标: ${targetPath}`);
 const { isPng, size, card } = parseCardFile(targetPath);
 const d = card.data || card;
 const scripts = d.extensions?.tavern_helper?.scripts || [];
+const thVariables = d.extensions?.tavern_helper?.variables;
 const regexes = d.extensions?.regex_scripts || [];
 const wb = d.character_book?.entries || [];
 
-// ── [1/6] 脚本门禁 ──
+// ── [1/6] 脚本门禁（含酒馆助手 4.x ScriptTree 规范校验） ──
+if (d.extensions?.tavern_helper && cfg.strictScriptSchema !== false) {
+  assert(thVariables && typeof thVariables === 'object' && !Array.isArray(thVariables), 'tavern_helper 缺少 variables 对象（酒馆助手 4.x 必需）');
+}
+for (const sc of scripts) {
+  if (cfg.strictScriptSchema !== false) {
+    assert(sc.type === 'script' || sc.type === 'folder', `脚本 [${sc.name}] 缺少 type: "script"|"folder"（缺此字段会被酒馆助手 4.x 直接丢弃）`);
+    assert(typeof sc.id === 'string' && sc.id.length >= 8, `脚本 [${sc.name}] 缺少标准 UUID/有效 id`);
+    if (sc.type === 'script') {
+      assert(sc.export_with && typeof sc.export_with === 'object', `脚本 [${sc.name}] 缺少 export_with 对象（酒馆助手 4.x 必需）`);
+      assert(sc.button && typeof sc.button === 'object', `脚本 [${sc.name}] 缺少 button 对象（酒馆助手 4.x 必需）`);
+      assert(sc.data && typeof sc.data === 'object', `脚本 [${sc.name}] 缺少 data 对象（酒馆助手 4.x 必需）`);
+    }
+  }
+}
 const scriptNames = scripts.map((s) => s.name);
 const badScripts = (cfg.forbiddenScripts || []).filter((n) => scriptNames.includes(n));
 assert.equal(badScripts.length, 0, `禁止包含已废弃脚本: ${badScripts.join(', ')}`);

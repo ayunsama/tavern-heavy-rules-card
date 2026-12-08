@@ -58,3 +58,4 @@
 | **20. PNG 只写 `chara` 漏写 `ccv3`** | SillyTavern V2/V3 或 TauriTavern 读取不一致，玩家导入 PNG 后发现世界书或正则还是旧版。 | 必须用 `pack_png.py` 向 `chara` 与 `ccv3` 写入**完全一致的 JSON**，且先写 `.tmp` 过完 6 项门禁再原子替换。 |
 | **21. 客户端运行时直接覆盖本地 PNG** | TauriTavern 正开着时后台覆盖磁盘文件，客户端内存仍保留旧缓存，导致玩家以为“没生效”。 | 同步后提示玩家重新拖入 PNG 导入或关闭重开客户端，绝不在客户端运行中静默热覆盖并假定已生效。 |
 | **22. 批量立绘未去重/未核查** | AI 批量生图导致 NPC “千人一面”或出现残缺/畸形手脚直接进图床。 | 人物视觉采用**特征锚定提示词防同模**，生图后必须抽检核查并规范命名裁剪后再上传图床。 |
+| **23. 角色脚本缺酒馆助手 4.x 字段导致“暂无脚本”** | `tavern_helper.scripts` 里漏写 `type: "script"`、`export_with`、`button`、`data`、或漏写 `tavern_helper.variables: {}` 及标准 UUID，导入后角色脚本列表直接为空。 | 严格对照 `script.d.ts` 与 `character.d.ts` 补齐全部字段（`validate_card.mjs` 现已内置 4.x Schema 强校验，缺字段直接红灯拦截）。 |

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -166,12 +167,24 @@ function main() {
         tavern_helper: {
           scripts: [
             {
-              id: 'heavy_rules_loader',
-              name: '规则引擎与远端加载器',
+              type: 'script',
               enabled: true,
+              name: '规则引擎与远端加载器',
+              id: crypto.randomUUID(),
               content: loaderCode,
+              info: '重规则确定性规则引擎与远端 SHA 锁定加载器',
+              button: {
+                enabled: false,
+                buttons: [],
+              },
+              data: {},
+              export_with: {
+                data: true,
+                button: true,
+              },
             },
           ],
+          variables: {},
         },
         regex_scripts: [
           {
