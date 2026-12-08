@@ -1,10 +1,12 @@
-# 通用 EJS「变量列表」渲染词条（把 stat_data 翻译为高密度纯键值给 AI 阅读）
+# 通用 EJS「变量列表」渲染词条（蓝灯 @D 深度 0，order 100，排在更新规则之前）
 - comment: "变量列表"
   strategy:
     type: constant
   position:
-    type: after_character_definition
-    order: 850
+    type: at_depth
+    depth: 0
+    role: system
+    order: 100
   content: |
     <%_
     // 安全读取 stat_data（防首回合 undefined 崩盘）

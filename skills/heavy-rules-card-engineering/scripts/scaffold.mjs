@@ -172,7 +172,8 @@ function main() {
             constant: true,
             keys: [],
             position: 'after_char',
-            insertion_order: 850,
+            insertion_order: 100,
+            extensions: { position: 4, depth: 0, role: 0 },
             content: '<%_ const sd = getvar("stat_data", { defaults: {} }) || {}; const h = sd.主角 || {}; const w = sd.世界状态 || {}; _%>\n<当前状态变量>\n世界: 纪元=<%= w.当前纪元 || "主线" %> | 天数=第<%= w.天数 ?? 1 %>天 | 地点=<%= w.地点 || "未知" %>\n主角: LV.<%= h.等级 ?? 1 %>(<%= h.位阶 || "见习" %>) | HP=<%= h.生命?.当前 ?? 0 %>/<%= h.生命?.上限 ?? 0 %> | MP=<%= h.法力?.当前 ?? 0 %>/<%= h.法力?.上限 ?? 0 %>\n</当前状态变量>',
           },
         ],
@@ -186,7 +187,7 @@ function main() {
               name: 'MVU 核心变量框架',
               id: crypto.randomUUID(),
               content: mvuImportCode,
-              info: '官方 MagVarUpdate (MVU/MUV) 核心框架导入脚本',
+              info: '官方 MagVarUpdate (MVU) 核心框架导入脚本',
               button: {
                 enabled: false,
                 buttons: [],

@@ -1,10 +1,15 @@
-# MVU 变量输出格式 + 通用变量更新规则（世界书模板）
+# MVU 变量输出格式 + 通用变量更新规则（世界书模板：蓝灯 @D 深度 0，order 200，双防递归）
 - comment: "[mvu_update]变量输出格式"
   strategy:
     type: constant
   position:
-    type: after_character_definition
-    order: 900
+    type: at_depth
+    depth: 0
+    role: system
+    order: 200
+  recursion:
+    prevent_incoming: true
+    prevent_outgoing: true
   content: |
     <变量输出格式>
     rule:
@@ -38,8 +43,13 @@
   strategy:
     type: constant
   position:
-    type: after_character_definition
-    order: 910
+    type: at_depth
+    depth: 0
+    role: system
+    order: 200
+  recursion:
+    prevent_incoming: true
+    prevent_outgoing: true
   content: |
     <变量更新规则>
     核心铁律（生成 JSONPatch 前必读）:

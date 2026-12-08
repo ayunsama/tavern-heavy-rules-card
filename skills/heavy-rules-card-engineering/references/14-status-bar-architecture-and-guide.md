@@ -1,6 +1,6 @@
 # 14. 重规则 RPG 状态栏架构设计与实战指南
 
-在重规则 RPG 卡中，状态栏（如 `<StatusPlaceHolderImpl/>`）往往是全卡代码量最大、交互最深的核心 UI，通常基于 **MVU（MUV）变量框架** 驱动（若尚未搭建 MVU 框架、导入链接与变量更新规则，请先阅读 [15-mvu-and-ejs-complete-workflow.md](15-mvu-and-ejs-complete-workflow.md)）。它通常需要承载**角色面板、属性加点、技能树、背包装备、同伴图鉴、任务日志与领地/产业经营**。
+在重规则 RPG 卡中，状态栏（如 `<StatusPlaceHolderImpl/>`）往往是全卡代码量最大、交互最深的核心 UI，通常基于 **MVU 变量框架** 驱动（若尚未搭建 MVU 框架、导入链接与变量更新规则，请先阅读 [15-mvu-and-ejs-complete-workflow.md](15-mvu-and-ejs-complete-workflow.md)）。它通常需要承载**角色面板、属性加点、技能树、背包装备、同伴图鉴、任务日志与领地/产业经营**。
 
 想让状态栏既不卡顿、不白屏、不与 AI 抢控制权，必须遵守以下 5 项核心架构规范：
 

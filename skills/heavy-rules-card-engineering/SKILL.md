@@ -83,7 +83,7 @@ heavy-rules-card-engineering/
 - [12-character-creator-and-opening-selector.md](references/12-character-creator-and-opening-selector.md)：**大世界角色创建器与开局选择器架构**（8 步向导、Swipe 切换、MVU 写入与动态开关世界书）
 - [13-ecosystem-components-and-sandbox.md](references/13-ecosystem-components-and-sandbox.md)：**大世界生态组件与离线沙盒**（创意工坊 MOD 宿主、本地 UI 沙盒、三合一悬浮窗、交互地图、自动升级/产业结算与叙事减负守护）
 - [14-status-bar-architecture-and-guide.md](references/14-status-bar-architecture-and-guide.md)：**重规则 RPG 状态栏架构设计与实战指南**（3 层 `Mvu` 兜底读取、交互写回闭环、防重入刷新、脏数据防御与双端响应式）
-- [15-mvu-and-ejs-complete-workflow.md](references/15-mvu-and-ejs-complete-workflow.md)：**MVU（MUV）全套搭建与 EJS 实操创作流程**（官方导入链接、Zod Schema、JSON Patch 更新规则、EJS 变量列表与离线审计）
+- [15-mvu-and-ejs-complete-workflow.md](references/15-mvu-and-ejs-complete-workflow.md)：**MVU 全套搭建、EJS 实操与世界书蓝绿灯/深度排布**（官方导入链接、Zod Schema、JSON Patch、`@D 0` 深度配置与双防递归矩阵）
 
 ### 第三部分：官方 API 与宏参考（酒馆助手 / SillyTavern）
 - [sillytavern-macros.md](references/sillytavern-macros.md)：SillyTavern 内置宏指令全量文档（`{{char}}`、`{{getvar}}`、`{{addvar}}` 等）
