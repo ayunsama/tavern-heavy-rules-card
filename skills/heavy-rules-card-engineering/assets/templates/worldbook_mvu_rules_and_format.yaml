@@ -1,0 +1,54 @@
+# MVU 变量输出格式 + 通用变量更新规则（世界书模板）
+- comment: "[mvu_update]变量输出格式"
+  strategy:
+    type: constant
+  position:
+    type: after_character_definition
+    order: 900
+  content: |
+    <变量输出格式>
+    rule:
+    - 每轮回复末尾必须一次性输出变量分析与更新指令。
+    - 更新指令遵循 JSON Patch (RFC 6902) 扩展标准，必须是合法 JSON 数组，支持以下 5 种操作：
+      - replace: 替换已有路径的值
+      - delta: 对已有数值路径做增量增减（正数为加，负数为减）
+      - insert: 向对象插入新键或向数组追加元素（数组末尾用 /-）
+      - remove: 删除已有键或数组元素
+      - move: 将一个路径的值移动到另一路径
+    - 严禁修改以 `_` 或 `$` 开头的只读/脚本托管字段（如 `$flags`）。
+    format:
+    <UpdateVariable>
+    <Analysis>(简洁列出本轮实际发生的数值与状态变化，只根据本轮正文，不重复上轮)
+    - 时间流逝与地点变化：...
+    - 本轮变动核对：...
+    </Analysis>
+    <JSONPatch>
+    [
+      { "op": "replace", "path": "/世界状态/地点", "value": "边境营地" },
+      { "op": "delta", "path": "/主角/生命/当前", "value": -5 },
+      { "op": "insert", "path": "/主角/羁绊池/艾琳", "value": 10 },
+      { "op": "insert", "path": "/主角/状态列表/-", "value": { "名称": "轻伤", "剩余回合": 2 } },
+      { "op": "remove", "path": "/主角/背包/初级药水" }
+    ]
+    </JSONPatch>
+    </UpdateVariable>
+    </变量输出格式>
+
+- comment: "[mvu_update]变量更新规则"
+  strategy:
+    type: constant
+  position:
+    type: after_character_definition
+    order: 910
+  content: |
+    <变量更新规则>
+    核心铁律（生成 JSONPatch 前必读）:
+    - 严格路径对齐: 必须严格对照 Schema 字段层级，严禁臆造不存在的字段。
+    - Record 容器操作铁律:
+      1. 新增单个条目用 insert（路径 /容器/新键名）。
+      2. 删除单个条目用 remove（路径 /容器/键名）。
+      3. 修改已有条目的子属性必须用 replace 精确路径（/容器/键名/属性），绝对禁止用只含单个条目的对象整体 replace 容器（会导致其他条目全部丢失）。
+    - 脚本托管字段禁写: 由升级脚本/结算脚本/边界守护脚本自动管理的字段（如总等级、升级所需经验、$flags、自动流水账本），AI 严禁直接 replace 或修改。
+    - 列表形态校验: 技能列表、状态列表、攻击招式等数组型字段必须写入合法 JSON 数组，严禁写成纯字符串或单个对象。
+    - 敌我隔离: 严禁将临时战斗敌人写入同伴/羁绊容器；战斗单位使用行内建档标签管理。
+    </变量更新规则>

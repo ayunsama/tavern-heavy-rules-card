@@ -108,7 +108,10 @@ function main() {
 
   // 2. 复制标准模板
   copyFile(path.join(SKILL_ROOT, 'assets/templates/gate_config.json'), path.join(outDir, 'scripts/build/gate_config.json'));
+  copyFile(path.join(SKILL_ROOT, 'assets/templates/mvu_bundle_import.js'), path.join(outDir, 'src/mvu_bundle_import.js'));
   copyFile(path.join(SKILL_ROOT, 'assets/templates/mvu_schema.js'), path.join(outDir, 'src/mvu_schema.js'));
+  copyFile(path.join(SKILL_ROOT, 'assets/templates/worldbook_mvu_rules_and_format.yaml'), path.join(outDir, 'src/worldbook_mvu_rules_and_format.yaml'));
+  copyFile(path.join(SKILL_ROOT, 'assets/templates/worldbook_mvu_var_list.ejs.yaml'), path.join(outDir, 'src/worldbook_mvu_var_list.ejs.yaml'));
   copyFile(path.join(SKILL_ROOT, 'assets/templates/worldbook_protocols.yaml'), path.join(outDir, 'src/worldbook_protocols.yaml'));
   copyFile(path.join(SKILL_ROOT, 'assets/templates/worldbook_ejs_era.yaml'), path.join(outDir, 'src/worldbook_ejs_era.yaml'));
   copyFile(path.join(SKILL_ROOT, 'assets/templates/worldbook_mechanic_boss.yaml'), path.join(outDir, 'src/worldbook_mechanic_boss.yaml'));
@@ -119,6 +122,7 @@ function main() {
     copyFile(path.join(rxTplDir, f), path.join(outDir, 'src/regex', f));
   }
 
+  const mvuImportCode = fs.readFileSync(path.join(SKILL_ROOT, 'assets/templates/mvu_bundle_import.js'), 'utf8');
   const loaderCode = fs.readFileSync(path.join(SKILL_ROOT, 'assets/templates/loader_script.js'), 'utf8');
   const regexHtml = fs.readFileSync(path.join(SKILL_ROOT, 'assets/templates/regex_actor_panel.html'), 'utf8');
 
@@ -161,11 +165,38 @@ function main() {
             insertion_order: 90,
             content: '<% const era = getvar("stat_data.世界状态.当前纪元", "主线"); %>当前纪元：<%= era %>',
           },
+          {
+            id: 3,
+            comment: '变量列表',
+            enabled: true,
+            constant: true,
+            keys: [],
+            position: 'after_char',
+            insertion_order: 850,
+            content: '<%_ const sd = getvar("stat_data", { defaults: {} }) || {}; const h = sd.主角 || {}; const w = sd.世界状态 || {}; _%>\n<当前状态变量>\n世界: 纪元=<%= w.当前纪元 || "主线" %> | 天数=第<%= w.天数 ?? 1 %>天 | 地点=<%= w.地点 || "未知" %>\n主角: LV.<%= h.等级 ?? 1 %>(<%= h.位阶 || "见习" %>) | HP=<%= h.生命?.当前 ?? 0 %>/<%= h.生命?.上限 ?? 0 %> | MP=<%= h.法力?.当前 ?? 0 %>/<%= h.法力?.上限 ?? 0 %>\n</当前状态变量>',
+          },
         ],
       },
       extensions: {
         tavern_helper: {
           scripts: [
+            {
+              type: 'script',
+              enabled: true,
+              name: 'MVU 核心变量框架',
+              id: crypto.randomUUID(),
+              content: mvuImportCode,
+              info: '官方 MagVarUpdate (MVU/MUV) 核心框架导入脚本',
+              button: {
+                enabled: false,
+                buttons: [],
+              },
+              data: {},
+              export_with: {
+                data: true,
+                button: true,
+              },
+            },
             {
               type: 'script',
               enabled: true,

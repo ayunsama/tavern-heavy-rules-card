@@ -1,0 +1,44 @@
+# 通用 EJS「变量列表」渲染词条（把 stat_data 翻译为高密度纯键值给 AI 阅读）
+- comment: "变量列表"
+  strategy:
+    type: constant
+  position:
+    type: after_character_definition
+    order: 850
+  content: |
+    <%_
+    // 安全读取 stat_data（防首回合 undefined 崩盘）
+    const sd = getvar('stat_data', { defaults: {} }) || {};
+    const w = sd.世界状态 || {};
+    const h = sd.主角 || {};
+    const attrs = h.属性 || {};
+
+    // 工具 1：数组容错（防 AI 错写成字符串或对象导致 .map is not a function 炸毁整个 EJS）
+    function asArr(v) {
+      if (Array.isArray(v)) return v;
+      if (v && typeof v === 'object') return Object.values(v);
+      return v ? [v] : [];
+    }
+    // 工具 2：属性修正自动换算（例：14 -> 14(+2)）
+    function fmtAttr(v) {
+      const n = Number.isFinite(Number(v)) ? Number(v) : 10;
+      const mod = Math.floor((n - 10) / 2);
+      return n + '(' + (mod >= 0 ? '+' + mod : mod) + ')';
+    }
+    // 工具 3：稀疏对象精简输出（过滤 0 和空值）
+    function fmtRec(rec) {
+      if (!rec || typeof rec !== 'object') return '无';
+      const arr = Object.entries(rec).filter(([, v]) => v != null && v !== '' && v !== 0);
+      return arr.length ? arr.map(([k, v]) => k + ':' + v).join(' | ') : '无';
+    }
+    const buffs = asArr(h.状态列表).map(b => typeof b === 'string' ? b : (b.名称 + (b.剩余回合 != null ? '(剩' + b.剩余回合 + '轮)' : '')));
+    _%>
+    <当前状态变量>
+    世界: 纪元=<%= w.当前纪元 || '主线' %> | 天数=第<%= w.天数 ?? 1 %>天 | 地点=<%= w.地点 || '未知' %>
+    主角: <%= h.姓名 || '无名旅人' %> | LV.<%= h.等级 ?? 1 %>(<%= h.位阶 || '见习' %>) | 职业=<%= h.职业 || '冒险者' %>
+    资源: HP=<%= h.生命?.当前 ?? 0 %>/<%= h.生命?.上限 ?? 0 %> | MP=<%= h.法力?.当前 ?? 0 %>/<%= h.法力?.上限 ?? 0 %> | SP=<%= h.体力?.当前 ?? 0 %>/<%= h.体力?.上限 ?? 0 %> | 货币=<%= h.货币 ?? 0 %>
+    属性: 力量=<%= fmtAttr(attrs.力量) %> | 敏捷=<%= fmtAttr(attrs.敏捷) %> | 体质=<%= fmtAttr(attrs.体质) %> | 智力=<%= fmtAttr(attrs.智力) %> | 感知=<%= fmtAttr(attrs.感知) %> | 魅力=<%= fmtAttr(attrs.魅力) %>
+    状态: <%= buffs.length ? buffs.join(', ') : '正常' %>
+    羁绊池: <%= fmtRec(h.羁绊池) %>
+    信仰池: <%= fmtRec(h.信仰池) %>
+    </当前状态变量>
