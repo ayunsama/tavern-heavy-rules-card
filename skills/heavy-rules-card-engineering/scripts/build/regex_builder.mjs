@@ -182,6 +182,11 @@ function cmdCreate(args) {
       replaceHtmlFile: 'fenced_character_creator.html',
       placement: [2],
     },
+    statusbar: {
+      findRegex: `/<${tag}>/g`,
+      replaceHtmlFile: 'fenced_status_bar.html',
+      placement: [1, 2],
+    },
     'stream-fold': {
       findRegex: `/<${tag}>([\\s\\S]*?)<\\/${tag}>/gm`,
       replaceString: `<details><summary>📦 ${name}</summary><pre>$1</pre></details>`,

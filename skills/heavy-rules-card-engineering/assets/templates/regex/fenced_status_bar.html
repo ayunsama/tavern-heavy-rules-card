@@ -1,0 +1,162 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--gold:#d4af37;--gold2:#f3d27a;--bg:#151821;--card:#1e222f;--line:rgba(212,175,55,.32);--text:#eef1f6;--muted:#9aa4b8}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:var(--text)}
+  .sb-wrap{max-width:780px;margin:6px auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .sb-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(212,175,55,.08);border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+  .sb-hero{font-weight:700;font-size:14.5px;color:var(--gold2)}
+  .sb-meta{font-size:12px;color:var(--muted)}
+  .sb-tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07);overflow-x:auto;white-space:nowrap}
+  .sb-tab{padding:5px 12px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;cursor:pointer}
+  .sb-tab.active{background:rgba(212,175,55,.16);border-color:var(--gold);color:var(--gold2);font-weight:700}
+  .sb-body{padding:14px}
+  .sb-pane{display:none}.sb-pane.active{display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+  .box{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:10px 12px}
+  .bar-lbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .bar-bg{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:8px}
+  .bar-bg>i{display:block;height:100%;transition:width .2s}
+  .stat-line{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:12.5px}
+  .stat-line:last-child{border-bottom:none}
+  .add-btn{padding:2px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(212,175,55,.15);color:var(--gold2);cursor:pointer;font-size:12px}
+  .add-btn:disabled{opacity:.35;cursor:not-allowed}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(212,175,55,.14);color:var(--gold2);font-size:11.5px;margin:2px 4px 2px 0}
+  .empty{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 8px}
+</style>
+</head>
+<body>
+<div class="sb-wrap">
+  <div class="sb-top">
+    <div class="sb-hero" id="sbHero">加载角色档案…</div>
+    <div class="sb-meta" id="sbMeta"></div>
+  </div>
+  <div class="sb-tabs" id="sbTabs">
+    <button class="sb-tab active" data-tab="0">状态与属性</button>
+    <button class="sb-tab" data-tab="1">技能与特质</button>
+    <button class="sb-tab" data-tab="2">行囊与资产</button>
+    <button class="sb-tab" data-tab="3">世界与任务</button>
+  </div>
+  <div class="sb-body">
+    <div class="sb-pane active" data-pane="0"></div>
+    <div class="sb-pane" data-pane="1"></div>
+    <div class="sb-pane" data-pane="2"></div>
+    <div class="sb-pane" data-pane="3"></div>
+  </div>
+</div>
+<script>
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const asNum = (v, def = 0) => { const n = Number(v); return Number.isFinite(n) ? n : def; };
+const asArray = (v) => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+
+let activeTab = 0;
+let isSaving = false;
+
+async function loadStatData() {
+  if (typeof Mvu !== 'undefined' && typeof Mvu.getMvuData === 'function') {
+    const m1 = await Mvu.getMvuData({ type: 'message', message_id: 'latest' }).catch(() => null);
+    if (m1?.stat_data) return { container: m1, stat: m1.stat_data, scope: { type: 'message', message_id: 'latest' } };
+    const m2 = await Mvu.getMvuData({ type: 'chat' }).catch(() => null);
+    if (m2?.stat_data) return { container: m2, stat: m2.stat_data, scope: { type: 'chat' } };
+  }
+  if (typeof getVariables === 'function') {
+    const vars = await getVariables({ type: 'chat' }).catch(() => null);
+    if (vars?.stat_data) return { container: vars, stat: vars.stat_data, scope: null };
+  }
+  return { container: null, stat: {}, scope: null };
+}
+
+function renderBar(label, cur, max, color) {
+  const c = asNum(cur, 0), m = Math.max(1, asNum(max, 1));
+  const pct = Math.max(0, Math.min(100, (c / m) * 100));
+  return `<div class="bar-lbl"><span>${escHtml(label)}</span><span>${c}/${m}</span></div><div class="bar-bg"><i style="width:${pct}%;background:${color}"></i></div>`;
+}
+
+async function addAttributePoint(attrKey) {
+  if (isSaving) return;
+  isSaving = true;
+  try {
+    const ctx = await loadStatData();
+    const attrs = ctx.stat?.主角?.属性;
+    if (!attrs || asNum(attrs.未分配点数, 0) <= 0) return;
+    attrs[attrKey] = asNum(attrs[attrKey], 10) + 1;
+    attrs.未分配点数 = asNum(attrs.未分配点数, 0) - 1;
+    if (ctx.scope && typeof Mvu !== 'undefined' && Mvu.replaceMvuData) {
+      await Mvu.replaceMvuData(ctx.container, ctx.scope);
+    }
+    await renderAll();
+  } finally {
+    isSaving = false;
+  }
+}
+
+async function renderAll() {
+  const { stat } = await loadStatData();
+  const h = stat.主角 || {};
+  const w = stat.世界状态 || {};
+
+  document.getElementById('sbHero').textContent = `${h.姓名 || '无名旅人'} · LV.${asNum(h.等级, 1)} (${h.位阶 || '普通'} · ${h.职业 || '冒险者'})`;
+  document.getElementById('sbMeta').textContent = `${w.当前纪元 || '主线'} ｜ ${w.地点 || '未知地点'} ｜ 第${asNum(w.天数 || w.日, 1)}天`;
+
+  const panes = document.querySelectorAll('.sb-pane');
+
+  // Tab 0: 状态与属性（含互动加点）
+  const attrs = h.属性 || {};
+  const freePts = asNum(attrs.未分配点数, 0);
+  const attrRows = Object.entries(attrs)
+    .filter(([k]) => k !== '未分配点数')
+    .map(([k, v]) => `<div class="stat-line"><span>${escHtml(k)}</span><span><strong>${asNum(v, 10)}</strong> ${freePts > 0 ? `<button class="add-btn" data-attr="${escHtml(k)}">+1</button>` : ''}</span></div>`)
+    .join('');
+  panes[0].innerHTML = `<div class="grid">
+    <div class="box">
+      ${renderBar('生命 HP', h.生命?.当前, h.生命?.上限, '#ef4444')}
+      ${renderBar('法力 MP', h.法力?.当前, h.法力?.上限, '#3b82f6')}
+      ${renderBar('体力 SP', h.体力?.当前, h.体力?.上限, '#10b981')}
+      ${renderBar('经验 EXP', h.经验?.当前, h.经验?.上限, '#d4af37')}
+    </div>
+    <div class="box">
+      <div style="font-size:12px;color:var(--gold2);margin-bottom:6px">核心属性（可用点数：${freePts}）</div>
+      ${attrRows || '<div class="empty">暂无属性数据</div>'}
+    </div>
+  </div>`;
+  panes[0].querySelectorAll('.add-btn').forEach((btn) => {
+    btn.onclick = () => addAttributePoint(btn.dataset.attr);
+  });
+
+  // Tab 1: 技能与特质
+  const skills = asArray(h.技能 || h.技能列表);
+  const buffs = asArray(h.状态列表);
+  panes[1].innerHTML = `<div class="box" style="margin-bottom:10px"><div style="font-size:12px;color:var(--gold2);margin-bottom:6px">已习得技能</div>${skills.length ? skills.map(s => `<span class="tag">${escHtml(typeof s === 'string' ? s : s.名称)}</span>`).join('') : '<div class="empty">暂无技能</div>'}</div>
+    <div class="box"><div style="font-size:12px;color:var(--gold2);margin-bottom:6px">当前状态 / Buff</div>${buffs.length ? buffs.map(b => `<span class="tag">${escHtml(typeof b === 'string' ? b : `${b.名称}(${b.剩余回合 ?? '常驻'})`)}</span>`).join('') : '<div class="empty">状态良好，无异常</div>'}</div>`;
+
+  // Tab 2: 行囊与资产
+  const bag = asArray(h.背包 || h.物品);
+  panes[2].innerHTML = `<div class="box" style="margin-bottom:10px">持有货币：<strong style="color:var(--gold2)">${asNum(h.货币, 0)}</strong></div>
+    <div class="box">${bag.length ? bag.map(it => `<div class="stat-line"><span>${escHtml(typeof it === 'string' ? it : it.名称)}</span><span>×${asNum(it?.数量, 1)}</span></div>`).join('') : '<div class="empty">行囊空空如也</div>'}</div>`;
+
+  // Tab 3: 世界与任务
+  const quests = asArray(stat.任务 || w.任务列表);
+  panes[3].innerHTML = `<div class="box">${quests.length ? quests.map(q => `<div class="stat-line"><span>${escHtml(typeof q === 'string' ? q : q.名称)}</span><span style="color:var(--gold2)">${escHtml(q?.状态 || '进行中')}</span></div>`).join('') : '<div class="empty">当前暂无进行中的任务</div>'}</div>`;
+}
+
+document.querySelectorAll('.sb-tab').forEach((tab) => {
+  tab.onclick = () => {
+    activeTab = Number(tab.dataset.tab);
+    document.querySelectorAll('.sb-tab').forEach((t) => t.classList.toggle('active', Number(t.dataset.tab) === activeTab));
+    document.querySelectorAll('.sb-pane').forEach((p) => p.classList.toggle('active', Number(p.dataset.pane) === activeTab));
+  };
+});
+
+renderAll();
+if (typeof eventOn === 'function') {
+  eventOn('VARIABLE_UPDATE_ENDED', renderAll);
+}
+</script>
+</body>
+</html>
+```
