@@ -1,0 +1,39 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#eef1f6}
+  .c-card{border:1px solid rgba(212,175,55,.38);border-radius:10px;background:rgba(22,25,33,.92);padding:12px 14px}
+  .c-head{font-size:13px;font-weight:700;color:#f3d27a;margin-bottom:8px;display:flex;justify-content:space-between}
+  .c-row{padding:6px 8px;margin:4px 0;border-radius:6px;background:rgba(255,255,255,.04);font-size:12.5px;line-height:1.5;border-left:3px solid #6b7280}
+  .c-row.ok{border-left-color:#34d399}.c-row.fail{border-left-color:#f87171}.c-row.dmg{border-left-color:#fb923c}.c-row.heal{border-left-color:#38bdf8}
+</style>
+</head>
+<body>
+<div id="rawData" style="display:none;">$1</div>
+<div class="c-card">
+  <div class="c-head"><span>⚔ 规则与战斗结算</span><span id="cnt" style="font-weight:400;opacity:.75"></span></div>
+  <div id="rows"></div>
+</div>
+<script>
+  const raw = (document.getElementById('rawData')?.textContent || '').trim();
+  const rows = document.getElementById('rows');
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  document.getElementById('cnt').textContent = lines.length + ' 条记录';
+  for (const line of lines) {
+    const div = document.createElement('div');
+    let cls = 'c-row';
+    if (/大成功|成功/.test(line)) cls += ' ok';
+    else if (/大失败|失败|击破|濒死/.test(line)) cls += ' fail';
+    else if (/@dmg|伤害|扣血/.test(line)) cls += ' dmg';
+    else if (/@heal|治疗|恢复/.test(line)) cls += ' heal';
+    div.className = cls;
+    div.textContent = line;
+    rows.appendChild(div);
+  }
+</script>
+</body>
+</html>
+```

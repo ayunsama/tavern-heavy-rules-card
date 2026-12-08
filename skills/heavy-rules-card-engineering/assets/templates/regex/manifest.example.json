@@ -1,0 +1,89 @@
+{
+  "themeColor": "#d4af37",
+  "rules": [
+    {
+      "id": "sanitize_comments",
+      "scriptName": "清理AI误输出HTML注释",
+      "layer": "sanitize",
+      "findRegex": "/<!--(?:(?!-->)[\\s\\S])*?-->|<--(?:(?!-->)[\\s\\S])*?-->/g",
+      "replaceString": "",
+      "placement": [1, 2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "prune_old_vars",
+      "scriptName": "仅保留最近3楼变量更新",
+      "layer": "prune",
+      "findRegex": "/<UpdateVariable>[\\s\\S]*?<\\/UpdateVariable>/gm",
+      "replaceString": "",
+      "placement": [2],
+      "markdownOnly": false,
+      "promptOnly": true,
+      "minDepth": 4
+    },
+    {
+      "id": "fold_vars",
+      "scriptName": "变量更新折叠",
+      "layer": "streaming",
+      "streamingPair": true,
+      "streamingTag": "UpdateVariable",
+      "streamingLoadingText": "⏳ 世界状态同步中…",
+      "findRegex": "/<UpdateVariable>([\\s\\S]*?)<\\/UpdateVariable>/gm",
+      "replaceString": "<details class=\"rpg-var-fold\"><summary>📦 状态变量已更新（点击展开）</summary><pre>$1</pre></details>",
+      "placement": [2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "dialogue_bubble",
+      "scriptName": "对话气泡渲染",
+      "layer": "inline",
+      "findRegex": "/\\{([^{}<>\\r\\n|]{1,30})\\}\\s*[：:]?\\s*<([^<>{}|\\/\\r\\n]{1,30})(?:\\|([^<>\\r\\n]*))?>([\\s\\S]*?)<\\/\\2>/g",
+      "replaceHtmlFile": "inline_dialogue_bubble.html",
+      "placement": [1, 2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "scene_banner",
+      "scriptName": "场景横幅渲染",
+      "layer": "inline",
+      "findRegex": "/<scene\\s+location=\"([^\"]*)\"(?:\\s+time=\"([^\"]*)\")?(?:\\s+mood=\"([^\"]*)\")?[^>]*>([\\s\\S]*?)<\\/scene>/g",
+      "replaceHtmlFile": "inline_scene_banner.html",
+      "placement": [2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "action_options",
+      "scriptName": "行动选项交互卡",
+      "layer": "fenced",
+      "findRegex": "/<options>([\\s\\S]*?)<\\/options>/g",
+      "replaceHtmlFile": "fenced_action_options.html",
+      "placement": [2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "combat_summary",
+      "scriptName": "规则与战斗结算面板",
+      "layer": "fenced",
+      "findRegex": "/<(?:战斗结算|检定结算|combat_log|check_log)>([\\s\\S]*?)<\\/(?:战斗结算|检定结算|combat_log|check_log)>/g",
+      "replaceHtmlFile": "fenced_combat_summary.html",
+      "placement": [1, 2],
+      "markdownOnly": true,
+      "promptOnly": false
+    },
+    {
+      "id": "bilingual_actor_panel",
+      "scriptName": "双语行内建档与状态面板",
+      "layer": "fenced",
+      "findRegex": "/<(enemy_data|npc_data|ally_data|summon_data|contract_data|cluster_data|敌方数据|友军数据|召唤物数据|契约兽数据|集群数据)>([\\s\\S]*?)<\\/\\1>/g",
+      "replaceHtmlFile": "fenced_actor_card.html",
+      "placement": [1, 2],
+      "markdownOnly": true,
+      "promptOnly": false
+    }
+  ]
+}

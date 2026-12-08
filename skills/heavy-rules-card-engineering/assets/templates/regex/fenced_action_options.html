@@ -1,0 +1,38 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#eef1f6}
+  .opt-wrap{display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+  .opt-title{font-size:12px;color:#d4af37;font-weight:700;letter-spacing:.5px}
+  .opt-btn{text-align:left;padding:10px 14px;border-radius:8px;border:1px solid rgba(212,175,55,.35);background:rgba(28,31,40,.88);color:#eef1f6;font-size:13px;line-height:1.45;cursor:pointer;transition:all .15s ease}
+  .opt-btn:hover{border-color:#f3d27a;background:rgba(46,50,64,.95);transform:translateX(2px)}
+</style>
+</head>
+<body>
+<div id="rawData" style="display:none;">$1</div>
+<div class="opt-wrap" id="app"><div class="opt-title">✦ 可选行动</div></div>
+<script>
+  const raw = (document.getElementById('rawData')?.textContent || '').trim();
+  const app = document.getElementById('app');
+  const lines = raw.split(/\r?\n/).map(s => s.replace(/^[-*•\d.)、\s]+/, '').trim()).filter(Boolean);
+  for (const text of lines) {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = text;
+    btn.onclick = () => {
+      if (typeof triggerSlash === 'function') {
+        triggerSlash('/send ' + text + ' | /trigger');
+      } else {
+        const ta = parent?.document?.querySelector('#send_textarea');
+        if (ta) { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      }
+    };
+    app.appendChild(btn);
+  }
+</script>
+</body>
+</html>
+```

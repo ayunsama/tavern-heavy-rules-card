@@ -1,0 +1,26 @@
+{
+  "smokeSample": "<content>\n<think>测试思考</think>\n<enemy_data>【暗影哥布林｜LV.3｜生命:28/30｜法力:0/0｜攻击:+4｜防御:12｜先攻:+2】</enemy_data>\n<br>\n艾琳：「小心左侧！」\n\n@roll(敏捷+2, DC12)\n@dmg(暗影哥布林, 1d8+3, 斩击)\n</content>",
+  "smokeMustInclude": [
+    "暗影哥布林",
+    "艾琳"
+  ],
+  "smokeMustExclude": [
+    "<enemy_data>"
+  ],
+  "requiredScripts": [
+    "规则引擎与远端加载器"
+  ],
+  "requiredRegexes": [
+    "双语行内建档与状态面板"
+  ],
+  "worldbookAssertions": [
+    {
+      "entry": "[战斗回合协议]",
+      "mustInclude": ["@roll", "@dmg", "@heal"]
+    },
+    {
+      "entry": "纪元触发器",
+      "mustInclude": ["getvar"]
+    }
+  ]
+}

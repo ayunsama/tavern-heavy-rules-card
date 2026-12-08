@@ -1,0 +1,82 @@
+---
+name: heavy-rules-card-engineering
+description: 用于从零搭建、重构、校验、平衡测试与发布 SillyTavern / TauriTavern 重规则工程 RPG 角色卡（确定性宏引擎、双语行内建档、EJS 门控世界书、Zod 4 MVU、6 项发布门禁与双写 PNG 打包）。
+---
+
+# 重规则工程角色卡研发流（Heavy-Rules Card Engineering）
+
+本技能将大型 TRPG / RPG 工程卡（如《伊瑟利亚大陆 3.9》）的完整工程实践沉淀为**可执行、零外部依赖**的标准工具链，适用于需要确定性数值结算、防 AI 幻觉、多线世界书门控及自动化发布门禁的场景。
+
+## 目录结构
+
+```text
+heavy-rules-card-engineering/
+├── SKILL.md                          # 本指南
+├── scripts/
+│   ├── scaffold.mjs                  # 一键初始化新重规则卡工程
+│   ├── engine/
+│   │   ├── rules_engine.js           # 确定性规则引擎（UMD，无外部依赖）
+│   │   └── selftest.mjs              # 规则引擎自测用例
+│   ├── sim/
+│   │   ├── battle_sim.mjs            # 蒙特卡洛战斗平衡模拟器
+│   │   └── example_duel.json         # 示例对战配置
+│   └── build/
+│       ├── regex_builder.mjs         # 通用正则编译与创建器
+│       ├── validate_card.mjs         # 6 项发布门禁校验器
+│       ├── pack_png.py               # chara + ccv3 双块原子打包器
+│       └── sync_repos.mjs            # 多端与分发仓库同步器
+│   └── test/
+│       ├── ejs_audit.mjs             # 酒馆 EJS 世界书离线全量审计器（模拟 ST-PT）
+│       └── render_pipeline_test.mjs  # 酒馆正文渲染链式管线 + $n 脚本注入压测器
+├── assets/templates/
+│   ├── regex/                        # 通用正则源码库（清洗/流式/气泡/场景/选项/战斗/建档）
+│   └── ...                           # Zod/EJS/CDN加载器/Boss/配套预设骨架
+└── references/                       # 通用 RPG 工程、创作方法论手册与官方 API 参考
+    ├── sillytavern-macros.md         # SillyTavern 官方内置宏全量参考
+    └── tavern-helper-types/          # 酒馆助手官方 @types (.d.ts) 接口声明库
+```
+
+## 5 步标准开发工作流
+
+1. **初始化工程**：
+   ```bash
+   node scripts/scaffold.mjs --name "我的重规则卡" --out "./my-card"
+   ```
+2. **编写确定性规则与自测**：
+   - 编辑 `scripts/rules_engine.js`（或保持通用内核直接扩展），确保 AI 只输出 `@init/@roll/@cost/@dmg/@heal` 宏指令，由脚本完成 RNG 掷骰与状态回写。
+   - 运行 `node scripts/engine/selftest.mjs` 验证全部规则断言通过。
+3. **蒙特卡洛数值平衡验证**：
+   - 在 `scripts/sim/*.json` 配置职业/怪物模板，运行：
+     ```bash
+     node scripts/sim/battle_sim.mjs --config scripts/sim/example_duel.json --runs 500
+     ```
+   - 核查胜率、平均回合数、击杀时间分布及单位命名前缀冲突警告。
+4. **编排世界书、Zod 架构与正则面板**：
+   - 参考 [04-ejs-worldbook-and-mvu-schema.md](references/04-ejs-worldbook-and-mvu-schema.md) 与 [03-bilingual-inline-actors-and-ui.md](references/03-bilingual-inline-actors-and-ui.md)。
+   - 非围栏 HTML 严格遵守「零注释、零 4 空格缩进」，防止 Showdown 误转代码块。
+5. **6 项门禁校验 + 双写 PNG 打包 + 多端同步**：
+   ```bash
+   python scripts/build/pack_png.py --input src/card_bundle.json --base-png src/cover.png --out-png "dist/角色卡.png" --out-json "dist/角色卡.json" --validator scripts/build/validate_card.mjs --gate-config scripts/build/gate_config.json
+   node scripts/build/sync_repos.mjs --png "dist/角色卡.png" --validator scripts/build/validate_card.mjs --gate-config scripts/build/gate_config.json
+   ```
+
+## 参考手册索引
+
+### 第一部分：工程架构与自动化工具链
+- [01-architecture-and-layers.md](references/01-architecture-and-layers.md)：三层分离架构与职责边界
+- [02-deterministic-engine-and-macros.md](references/02-deterministic-engine-and-macros.md)：确定性宏引擎与防幻觉纠偏
+- [03-bilingual-inline-actors-and-ui.md](references/03-bilingual-inline-actors-and-ui.md)：11 标签双语建档与 UI 渲染避坑
+- [04-ejs-worldbook-and-mvu-schema.md](references/04-ejs-worldbook-and-mvu-schema.md)：EJS 多轨门控与 Zod 4 宽容 Schema
+- [05-monte-carlo-balance-testing.md](references/05-monte-carlo-balance-testing.md)：蒙特卡洛压测与数值调优方法
+- [06-release-gates-png-and-cdn.md](references/06-release-gates-png-and-cdn.md)：6 项发布门禁、`chara+ccv3` 双写与 SHA 锁死
+
+### 第二部分：角色卡内容创作方法论（世界观 · 规则 · 预设）
+- [07-worldbuilding-methodology.md](references/07-worldbuilding-methodology.md)：底层物理锚定、7 层模块化世界书目录、命名语素与三轨时间线
+- [08-rules-and-mechanics-design.md](references/08-rules-and-mechanics-design.md)：全生命周期协议矩阵、数值纪律与「机制怪」设计四律
+- [09-preset-and-prompt-orchestration.md](references/09-preset-and-prompt-orchestration.md)：轻预设边界、变量驱动架构、文学破限、防 AI 腔写作技巧与**预设成对压缩正则**
+- [10-regex-creation-and-ui-patterns.md](references/10-regex-creation-and-ui-patterns.md)：通用 RPG 正则 4 层架构、安全源码铁律与 `regex_builder.mjs` 创建器指南
+- [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 22 项创作与工程避坑总清单**
+
+### 第三部分：官方 API 与宏参考（酒馆助手 / SillyTavern）
+- [sillytavern-macros.md](references/sillytavern-macros.md)：SillyTavern 内置宏指令全量文档（`{{char}}`、`{{getvar}}`、`{{addvar}}` 等）
+- `references/tavern-helper-types/`：酒馆助手（Tavern Helper）官方 `.d.ts` 类型声明（`function/` 底层 API + `iframe/` 沙盒与 MVU/EJS 导出接口，编写脚本与 UI 前必查）

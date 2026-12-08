@@ -1,0 +1,16 @@
+# EJS 多轨纪元/状态互斥门控模板
+- comment: "纪元触发器"
+  strategy:
+    type: constant
+  position:
+    type: before_character_definition
+    order: 90
+  content: |
+    <%_ const era = getvar('stat_data.世界状态.当前纪元', '主线'); _%>
+    <%_ if (era === '主线') { _%>
+    <era_context>当前处于【主线纪元】：常规任务与阵营声望正常生效。</era_context>
+    <%_ } else if (era === '终焉') { _%>
+    <era_context>当前处于【终焉危机】：全图遭遇率提升，安全区补给减半。</era_context>
+    <%_ } else { _%>
+    <era_context>当前处于【前传秘史】：部分现代势力与科技词条已锁定。</era_context>
+    <%_ } _%>

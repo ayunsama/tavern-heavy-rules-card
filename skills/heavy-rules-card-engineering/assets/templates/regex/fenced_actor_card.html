@@ -1,0 +1,50 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#eef1f6}
+  .a-card{border:1px solid rgba(212,175,55,.4);border-radius:10px;background:rgba(20,23,30,.92);padding:10px 14px}
+  .a-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .a-name{font-size:14px;font-weight:700;color:#f3d27a}
+  .a-tag{font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(212,175,55,.18);color:#f3d27a}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+  .bar-bg{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bar-hp{height:100%;background:linear-gradient(90deg,#ef4444,#f87171)}.bar-mp{height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+  .a-meta{margin-top:6px;font-size:12px;color:#b8c0cc;display:flex;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<div id="rawData" style="display:none;">$2</div>
+<div class="a-card">
+  <div class="a-top"><span class="a-name" id="name">未命名单位</span><span class="a-tag">$1</span></div>
+  <div id="bars"></div>
+  <div class="a-meta" id="meta"></div>
+</div>
+<script>
+  const raw = (document.getElementById('rawData')?.textContent || '').replace(/^[【\[]|[】\]]$/g, '').trim();
+  const parts = raw.split(/[｜|]/).map(s => s.trim()).filter(Boolean);
+  if (parts.length) document.getElementById('name').textContent = parts[0];
+  const bars = document.getElementById('bars');
+  const meta = document.getElementById('meta');
+  for (let i = 1; i < parts.length; i++) {
+    const p = parts[i];
+    const m = p.match(/^(生命|HP|法力|MP)\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
+    if (m) {
+      const cur = Number(m[2]), max = Math.max(1, Number(m[3])), pct = Math.max(0, Math.min(100, (cur / max) * 100));
+      const isHp = /生命|HP/i.test(m[1]);
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `<span style="width:42px">${m[1]}</span><div class="bar-bg"><div class="${isHp ? 'bar-hp' : 'bar-mp'}" style="width:${pct}%"></div></div><span style="min-width:56px;text-align:right">${cur}/${max}</span>`;
+      bars.appendChild(row);
+    } else {
+      const sp = document.createElement('span');
+      sp.textContent = p;
+      meta.appendChild(sp);
+    }
+  }
+</script>
+</body>
+</html>
+```
