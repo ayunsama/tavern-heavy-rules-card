@@ -1,0 +1,199 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--gold:#d4af37;--gold2:#f3d27a;--bg:#161922;--card:#1f2330;--line:rgba(212,175,55,.32);--text:#eef1f6;--muted:#9aa4b8}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:var(--text)}
+  .cc-wrap{max-width:760px;margin:8px auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  .cc-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(212,175,55,.08);border-bottom:1px solid var(--line)}
+  .cc-title{font-weight:700;color:var(--gold2);font-size:15px}
+  .cc-tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto}
+  .cc-tab{padding:6px 12px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .cc-tab.active{background:rgba(212,175,55,.16);border-color:var(--gold);color:var(--gold2);font-weight:700}
+  .cc-body{padding:16px}
+  .cc-pane{display:none}.cc-pane.active{display:block}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .opt-card{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:var(--card);cursor:pointer;transition:.15s}
+  .opt-card.selected{border-color:var(--gold);background:rgba(212,175,55,.12)}
+  .opt-card h4{margin:0 0 4px;font-size:13.5px;color:var(--gold2)}
+  .opt-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+  .field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:#12151d;color:var(--text);font-size:13px}
+  .stat-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin-bottom:6px;border-radius:6px;background:var(--card)}
+  .stat-ctrl{display:flex;align-items:center;gap:10px}
+  .btn-sm{width:26px;height:26px;border-radius:4px;border:1px solid var(--line);background:rgba(212,175,55,.1);color:var(--gold2);cursor:pointer;font-weight:700}
+  .cc-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2)}
+  .btn-primary{padding:9px 20px;border-radius:6px;border:none;background:linear-gradient(135deg,#d4af37,#b8860b);color:#14161c;font-weight:700;font-size:13.5px;cursor:pointer}
+  .btn-ghost{padding:8px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--text);font-size:12.5px;cursor:pointer}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(212,175,55,.14);color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="cc-wrap">
+  <div class="cc-head">
+    <span class="cc-title">✦ 角色创建器 &amp; 开局选择器</span>
+    <span class="pill" id="presetBadge">自由捏人</span>
+  </div>
+  <div class="cc-tabs" id="tabs">
+    <button class="cc-tab active" data-step="0">Ⅰ. 剧本与开局</button>
+    <button class="cc-tab" data-step="1">Ⅱ. 起源与人设</button>
+    <button class="cc-tab" data-step="2">Ⅲ. 属性加点</button>
+    <button class="cc-tab" data-step="3">Ⅳ. 确认启程</button>
+  </div>
+  <div class="cc-body">
+    <div class="cc-pane active" data-pane="0">
+      <div class="field"><label>选择开局剧本（对应第 0 楼 Swipe 分支）</label></div>
+      <div class="grid-2" id="scenarioList"></div>
+      <div class="field" style="margin-top:14px"><label>一键套用开局预设模板</label></div>
+      <div class="grid-2" id="archetypeList"></div>
+    </div>
+    <div class="cc-pane" data-pane="1">
+      <div class="grid-2">
+        <div class="field"><label>角色姓名</label><input id="inName" value="无名旅人"></div>
+        <div class="field"><label>种族</label><select id="inRace"><option value="人类">人类（全能均衡）</option><option value="精灵">精灵（敏捷+2/感知+1）</option><option value="矮人">矮人（体质+2/力量+1）</option></select></div>
+        <div class="field"><label>初始职业</label><select id="inClass"><option value="剑士">剑士</option><option value="法师">法师</option><option value="游侠">游侠</option><option value="牧师">牧师</option></select></div>
+        <div class="field"><label>初始纪元 / 难度</label><select id="inEra"><option value="主线">主线纪元 · 标准</option><option value="终焉">终焉危机 · 硬核</option><option value="前传">前传秘史</option></select></div>
+      </div>
+      <div class="field"><label>个人背景简述（可留空由开局剧情展开）</label><textarea id="inBio" rows="3" placeholder="例如：背负旧日债务离开故乡的年轻雇佣兵…"></textarea></div>
+    </div>
+    <div class="cc-pane" data-pane="2">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12.5px;color:var(--muted)">基础属性 10，调整范围 6~18</span>
+        <span class="pill">剩余点数：<strong id="ptsLeft">12</strong></span>
+      </div>
+      <div id="statBox"></div>
+    </div>
+    <div class="cc-pane" data-pane="3">
+      <div id="summaryBox" style="background:var(--card);padding:14px;border-radius:8px;font-size:13px;line-height:1.7"></div>
+    </div>
+  </div>
+  <div class="cc-foot">
+    <button class="btn-ghost" id="btnPrev">上一步</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn-ghost" id="btnNext">下一步</button>
+      <button class="btn-primary" id="btnLaunch" style="display:none">⚔ 确认建档并开始冒险</button>
+    </div>
+  </div>
+</div>
+<script>
+const SCENARIOS = [
+  { id: 'border', swipeId: 0, title: '边境营地开局', desc: '从风雪边陲的雇佣兵营地醒来，自由探索大世界。', era: '主线' },
+  { id: 'capital', swipeId: 1, title: '王都风云开局', desc: '卷入王都暗流与学院试炼，偏剧情向高交互开局。', era: '主线' }
+];
+const ARCHETYPES = [
+  { id: 'knight', title: '落魄骑士', desc: '高体高力，自带长剑与基础护甲。', race: '人类', cls: '剑士', stats: { 力量:14, 敏捷:11, 体质:14, 智力:9, 感知:10, 魅力:14 } },
+  { id: 'mage', title: '秘塔学徒', desc: '高智高感，精通基础奥术与魔力回路。', race: '精灵', cls: '法师', stats: { 力量:8, 敏捷:12, 体质:10, 智力:16, 感知:14, 魅力:12 } }
+];
+const state = {
+  step: 0, swipeId: 0, scenarioTitle: SCENARIOS[0].title,
+  stats: { 力量:12, 敏捷:12, 体质:12, 智力:12, 感知:12, 魅力:12 },
+  totalBudget: 72
+};
+
+function renderCards(list, elId, activeFn, onPick) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (const item of list) {
+    const div = document.createElement('div');
+    div.className = 'opt-card' + (activeFn(item) ? ' selected' : '');
+    div.innerHTML = `<h4>${item.title}</h4><p>${item.desc}</p>`;
+    div.onclick = () => onPick(item);
+    el.appendChild(div);
+  }
+}
+
+function renderStats() {
+  const used = Object.values(state.stats).reduce((a, b) => a + b, 0);
+  const left = state.totalBudget - used;
+  document.getElementById('ptsLeft').textContent = left;
+  const box = document.getElementById('statBox');
+  box.innerHTML = '';
+  for (const [k, v] of Object.entries(state.stats)) {
+    const row = document.createElement('div');
+    row.className = 'stat-row';
+    row.innerHTML = `<span>${k}</span><div class="stat-ctrl"><button class="btn-sm" data-k="${k}" data-d="-1">-</button><strong style="min-width:24px;text-align:center">${v}</strong><button class="btn-sm" data-k="${k}" data-d="1">+</button></div>`;
+    row.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const d = Number(b.dataset.d);
+      const next = state.stats[k] + d;
+      if (next < 6 || next > 18) return;
+      if (d > 0 && left <= 0) return;
+      state.stats[k] = next;
+      renderStats();
+    });
+    box.appendChild(row);
+  }
+}
+
+function goStep(s) {
+  state.step = Math.max(0, Math.min(3, s));
+  document.querySelectorAll('.cc-tab').forEach(t => t.classList.toggle('active', Number(t.dataset.step) === state.step));
+  document.querySelectorAll('.cc-pane').forEach(p => p.classList.toggle('active', Number(p.dataset.pane) === state.step));
+  document.getElementById('btnPrev').style.visibility = state.step === 0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').style.display = state.step === 3 ? 'none' : 'inline-block';
+  document.getElementById('btnLaunch').style.display = state.step === 3 ? 'inline-block' : 'none';
+  if (state.step === 3) {
+    const attrStr = Object.entries(state.stats).map(([k, v]) => `${k}:${v}`).join(' ｜ ');
+    document.getElementById('summaryBox').innerHTML = `<b>开局剧本：</b>${state.scenarioTitle}（Swipe #${state.swipeId}）<br><b>姓名 / 种族 / 职业：</b>${document.getElementById('inName').value} / ${document.getElementById('inRace').value} / ${document.getElementById('inClass').value}<br><b>当前纪元：</b>${document.getElementById('inEra').value}<br><b>属性分配：</b>${attrStr}`;
+  }
+}
+
+document.querySelectorAll('.cc-tab').forEach(t => t.onclick = () => goStep(Number(t.dataset.step)));
+document.getElementById('btnPrev').onclick = () => goStep(state.step - 1);
+document.getElementById('btnNext').onclick = () => goStep(state.step + 1);
+
+function pickScenario(x) {
+  state.swipeId = x.swipeId;
+  state.scenarioTitle = x.title;
+  document.getElementById('inEra').value = x.era;
+  renderCards(SCENARIOS, 'scenarioList', it => it.swipeId === state.swipeId, pickScenario);
+}
+renderCards(SCENARIOS, 'scenarioList', x => x.swipeId === state.swipeId, pickScenario);
+renderCards(ARCHETYPES, 'archetypeList', () => false, a => {
+  document.getElementById('inRace').value = a.race;
+  document.getElementById('inClass').value = a.cls;
+  state.stats = { ...a.stats };
+  document.getElementById('presetBadge').textContent = '已套用：' + a.title;
+  renderStats();
+});
+renderStats();
+goStep(0);
+
+document.getElementById('btnLaunch').onclick = async () => {
+  const payload = {
+    name: document.getElementById('inName').value.trim() || '无名旅人',
+    race: document.getElementById('inRace').value,
+    cls: document.getElementById('inClass').value,
+    era: document.getElementById('inEra').value,
+    bio: document.getElementById('inBio').value.trim(),
+    stats: { ...state.stats }
+  };
+  try {
+    if (typeof setChatMessages === 'function') {
+      await setChatMessages([{ message_id: 0, swipe_id: state.swipeId }]);
+    }
+    if (typeof Mvu !== 'undefined' && typeof Mvu.getMvuData === 'function') {
+      const mvu = await Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+      if (mvu?.stat_data) {
+        mvu.stat_data.世界状态 = Object.assign(mvu.stat_data.世界状态 || {}, { 当前纪元: payload.era });
+        mvu.stat_data.主角 = Object.assign(mvu.stat_data.主角 || {}, { 职业: payload.cls, 种族: payload.race, 属性: payload.stats });
+        await Mvu.replaceMvuData(mvu, { type: 'message', message_id: 'latest' });
+      }
+    }
+    const introMsg = `【建档完成】我选择了「${state.scenarioTitle}」，角色：${payload.name}（${payload.race}·${payload.cls}）。${payload.bio ? '背景：' + payload.bio : ''}请开启冒险。`;
+    if (typeof triggerSlash === 'function') {
+      triggerSlash('/send ' + introMsg + ' | /trigger');
+    } else {
+      alert('离线预览建档成功：\n' + JSON.stringify(payload, null, 2));
+    }
+  } catch (err) {
+    alert('建档写入失败：' + (err.message || err));
+  }
+};
+</script>
+</body>
+</html>
+```

@@ -79,7 +79,8 @@ heavy-rules-card-engineering/
 - [08-rules-and-mechanics-design.md](references/08-rules-and-mechanics-design.md)：全生命周期协议矩阵、数值纪律与「机制怪」设计四律
 - [09-preset-and-prompt-orchestration.md](references/09-preset-and-prompt-orchestration.md)：轻预设边界、变量驱动架构、文学破限、防 AI 腔写作技巧与**预设成对压缩正则**
 - [10-regex-creation-and-ui-patterns.md](references/10-regex-creation-and-ui-patterns.md)：通用 RPG 正则 4 层架构、安全源码铁律与 `regex_builder.mjs` 创建器指南
-- [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 22 项创作与工程避坑总清单**
+- [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 23 项创作与工程避坑总清单**
+- [12-character-creator-and-opening-selector.md](references/12-character-creator-and-opening-selector.md)：**大世界角色创建器与开局选择器架构**（8 步向导、Swipe 切换、MVU 写入与动态开关世界书）
 
 ### 第三部分：官方 API 与宏参考（酒馆助手 / SillyTavern）
 - [sillytavern-macros.md](references/sillytavern-macros.md)：SillyTavern 内置宏指令全量文档（`{{char}}`、`{{getvar}}`、`{{addvar}}` 等）

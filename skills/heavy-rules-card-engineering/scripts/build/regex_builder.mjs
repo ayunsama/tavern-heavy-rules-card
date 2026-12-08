@@ -177,6 +177,11 @@ function cmdCreate(args) {
       replaceHtmlFile: 'fenced_actor_card.html',
       placement: [1, 2],
     },
+    creator: {
+      findRegex: `/<${tag}>/g`,
+      replaceHtmlFile: 'fenced_character_creator.html',
+      placement: [2],
+    },
     'stream-fold': {
       findRegex: `/<${tag}>([\\s\\S]*?)<\\/${tag}>/gm`,
       replaceString: `<details><summary>📦 ${name}</summary><pre>$1</pre></details>`,
