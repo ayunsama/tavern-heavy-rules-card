@@ -79,7 +79,7 @@ heavy-rules-card-engineering/
 - [08-rules-and-mechanics-design.md](references/08-rules-and-mechanics-design.md)：全生命周期协议矩阵、数值纪律与「机制怪」设计四律
 - [09-preset-and-prompt-orchestration.md](references/09-preset-and-prompt-orchestration.md)：轻预设边界、变量驱动架构、文学破限、防 AI 腔写作技巧与**预设成对压缩正则**
 - [10-regex-creation-and-ui-patterns.md](references/10-regex-creation-and-ui-patterns.md)：通用 RPG 正则 4 层架构、安全源码铁律与 `regex_builder.mjs` 创建器指南
-- [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 23 项创作与工程避坑总清单**
+- [11-creation-pitfalls-checklist.md](references/11-creation-pitfalls-checklist.md)：**【必读】五大模块 28 项创作与工程避坑总清单**
 - [12-character-creator-and-opening-selector.md](references/12-character-creator-and-opening-selector.md)：**大世界角色创建器与开局选择器架构**（8 步向导、Swipe 切换、MVU 写入与动态开关世界书）
 - [13-ecosystem-components-and-sandbox.md](references/13-ecosystem-components-and-sandbox.md)：**大世界生态组件与离线沙盒**（创意工坊 MOD 宿主、本地 UI 沙盒、三合一悬浮窗、交互地图、自动升级/产业结算与叙事减负守护）
 - [14-status-bar-architecture-and-guide.md](references/14-status-bar-architecture-and-guide.md)：**重规则 RPG 状态栏架构设计与实战指南**（3 层 `Mvu` 兜底读取、交互写回闭环、防重入刷新、脏数据防御与双端响应式）
