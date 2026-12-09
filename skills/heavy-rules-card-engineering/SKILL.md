@@ -1,6 +1,6 @@
 ---
 name: heavy-rules-card-engineering
-description: 用于从零搭建、重构、校验、平衡测试与发布 SillyTavern / TauriTavern 重规则工程 RPG 角色卡（确定性宏引擎、双语行内建档、EJS 门控世界书、Zod 4 MVU、6 项发布门禁与双写 PNG 打包）。
+description: 用于从零搭建、重构、校验、平衡测试与发布 SillyTavern / TauriTavern 重规则工程 RPG 角色卡（确定性宏引擎、双语行内建档、EJS 门控世界书、Zod 4 MVU、老卡逆向拆包、8 项安全/预算发布门禁与双写 PNG 打包）。
 ---
 
 # 重规则工程角色卡研发流（Heavy-Rules Card Engineering）
@@ -11,6 +11,10 @@ description: 用于从零搭建、重构、校验、平衡测试与发布 SillyT
 
 **严禁 AI 跳过讨论、自作主张闷头编完所有设定。** 在设计或修改一张 RPG 角色卡时，必须主动与用户对齐并多问一句**「这部分应该怎么做？」**——具体到**世界观细节**（时代背景、能量体系、势力格局与禁令）、**人物创造与塑造**（核心性格底色、动机缺陷、说话腔调与关系张力）、以及**规则设计**（属性维度、战斗节奏、死亡惩罚与成长路线），都要先提出方案选项并与用户充分讨论商议、确认方向后再落笔生成。
 
+### 协作补充纪律
+1. **先核查既有生态，避免重复造轮子**：动工写新面板或后台系统前，先检索本套件 `assets/templates/`（创建器/状态栏/悬浮窗/工坊/交互地图/MVU）及外部已有成熟插件，能装配复用就不重复发明。
+2. **按用户节奏切换详略挡位**：尊重用户的熟悉程度（**新手引导** / **熟练** / **老手直出结论**）；新手一步一解释并用大白话对照术语，老手直接给结论与差异，但排查 Bug 时均须保留完整依据。
+
 ## 目录结构
 
 ```text
@@ -18,6 +22,7 @@ heavy-rules-card-engineering/
 ├── SKILL.md                          # 本指南
 ├── scripts/
 │   ├── scaffold.mjs                  # 一键初始化新重规则卡工程
+│   ├── unpack_card.mjs               # 老卡只读体检与逆向拆包接手工具
 │   ├── engine/
 │   │   ├── rules_engine.js           # 确定性规则引擎（UMD，无外部依赖）
 │   │   └── selftest.mjs              # 规则引擎自测用例
@@ -26,7 +31,8 @@ heavy-rules-card-engineering/
 │   │   └── example_duel.json         # 示例对战配置
 │   └── build/
 │       ├── regex_builder.mjs         # 通用正则编译与创建器
-│       ├── validate_card.mjs         # 6 项发布门禁校验器
+│       ├── kit_manager.mjs           # 模块化 Kit 构建期装配管理器
+│       ├── validate_card.mjs         # 8 项发布门禁校验器（含 ReDoS/预算）
 │       ├── pack_png.py               # chara + ccv3 双块原子打包器
 │       └── sync_repos.mjs            # 多端与分发仓库同步器
 │   └── test/
@@ -42,10 +48,10 @@ heavy-rules-card-engineering/
 
 ## 5 步标准开发工作流
 
-1. **初始化工程**：
-   ```bash
-   node scripts/scaffold.mjs --name "我的重规则卡" --out "./my-card"
-   ```
+1. **初始化或接手老卡工程**：
+   - 新建空白工程：`node scripts/scaffold.mjs --name "我的重规则卡" --out "./my-card"`
+   - 接手老卡二创：`node scripts/unpack_card.mjs --unpack "./老卡.png" --out "./my-card"`（可先 `--inspect` 只读体检）
+   - 模块化按需装配 Kit：`node scripts/build/kit_manager.mjs --add creator --card src/card_bundle.json`
 2. **编写确定性规则与自测**：
    - 编辑 `scripts/rules_engine.js`（或保持通用内核直接扩展），确保 AI 只输出 `@init/@roll/@cost/@dmg/@heal` 宏指令，由脚本完成 RNG 掷骰与状态回写。
    - 运行 `node scripts/engine/selftest.mjs` 验证全部规则断言通过。

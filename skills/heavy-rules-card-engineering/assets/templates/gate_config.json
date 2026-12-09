@@ -22,5 +22,9 @@
       "entry": "纪元触发器",
       "mustInclude": ["getvar"]
     }
-  ]
+  ],
+  "budget": {
+    "maxConstantWbChars": 25000,
+    "maxTotalCardBytes": 2097152
+  }
 }

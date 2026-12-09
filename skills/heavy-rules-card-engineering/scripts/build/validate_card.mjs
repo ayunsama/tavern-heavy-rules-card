@@ -116,7 +116,7 @@ if (cfg.versionedCachePrefix) {
   const mainSc = scripts.find((s) => s.name === (cfg.mainEngineScript || '规则自动化脚本'));
   if (mainSc) assert(mainSc.content.includes(cfg.versionedCachePrefix), `核心脚本必须使用版本化缓存键: ${cfg.versionedCachePrefix}`);
 }
-console.log(`  ✅ [1/6] 脚本门禁通过 (${scripts.length}个脚本)`);
+console.log(`  ✅ [1/8] 脚本门禁通过 (${scripts.length}个脚本)`);
 
 // ── [2/6] 正则门禁 ──
 const rxNames = regexes.map((r) => r.scriptName);
@@ -130,7 +130,7 @@ if (cfg.expectedRegexCount != null) {
 for (const req of (cfg.requiredRegexes || [])) {
   assert(rxNames.includes(req), `缺少核心正则: ${req}`);
 }
-console.log(`  ✅ [2/6] 正则门禁通过 (${regexes.length}条全部启用，零僵尸)`);
+console.log(`  ✅ [2/8] 正则门禁通过 (${regexes.length}条全部启用，零僵尸)`);
 
 // ── [3/6] 非围栏 HTML 防爆源码静态扫描 ──
 for (const r of regexes) {
@@ -142,7 +142,7 @@ for (const r of regexes) {
     assert(!/\n {4,}/.test(s), `非围栏正则 [${r.scriptName}] 含 4 空格缩进，会导致 Showdown 爆 HTML 源码`);
   }
 }
-console.log('  ✅ [3/6] 非围栏 HTML 防爆源码静态扫描通过（零注释 / 零4空格缩进）');
+console.log('  ✅ [3/8] 非围栏 HTML 防爆源码静态扫描通过（零注释 / 零4空格缩进）');
 
 // ── [4/6] 全管线仿真 + Showdown 压测 ──
 if (cfg.smokeSample) {
@@ -166,12 +166,12 @@ if (cfg.smokeSample) {
     for (const esc of (cfg.showdownNoEscape || ['&lt;div', '&lt;style&gt;'])) {
       assert(!htmlOut.includes(esc), `Showdown 压测发现 HTML 被转义爆源码: ${esc}`);
     }
-    console.log('  ✅ [4/6] Showdown 真实管线压测通过（零源码转义/零代码块泄漏）');
+    console.log('  ✅ [4/8] Showdown 真实管线压测通过（零源码转义/零代码块泄漏）');
   } else {
-    console.log('  ✅ [4/6] 正则管线压测通过（本地未检出 showdown 跳过 MD 阶段）');
+    console.log('  ✅ [4/8] 正则管线压测通过（本地未检出 showdown 跳过 MD 阶段）');
   }
 } else {
-  console.log('  ✅ [4/6] 管线压测已跳过（gate_config 未提供 smokeSample）');
+  console.log('  ✅ [4/8] 管线压测已跳过（gate_config 未提供 smokeSample）');
 }
 
 // ── [5/6] 世界书零重复与协议一致性 ──
@@ -191,25 +191,61 @@ for (const rule of (cfg.worldbookAssertions || [])) {
   for (const kw of (rule.mustInclude || [])) assert(entry.content.includes(kw), `[${rule.entry}] 缺少协议关键字: ${kw}`);
   for (const ban of (rule.mustExclude || [])) assert(!entry.content.includes(ban), `[${rule.entry}] 残留已废弃描述: ${ban}`);
 }
-console.log(`  ✅ [5/6] 世界书门禁通过 (${wb.length}条唯一零重复)`);
+console.log(`  ✅ [5/8] 世界书门禁通过 (${wb.length}条唯一零重复)`);
 
-// ── [6/6] Diff / 产物摘要 ──
+// ── [6/8] Diff / 产物摘要 ──
+let prevSize = null;
 if (comparePath && fs.existsSync(comparePath)) {
   try {
     const prev = parseCardFile(comparePath);
+    prevSize = prev.size;
     const pd = prev.card.data || prev.card;
     const prevRx = new Set((pd.extensions?.regex_scripts || []).map((r) => r.scriptName));
     const curRx = new Set(rxNames);
     const addRx = [...curRx].filter((x) => !prevRx.has(x));
     const delRx = [...prevRx].filter((x) => !curRx.has(x));
-    console.log(`  ✅ [6/6] 前后 Diff: 体积 ${prev.size}→${size} (${size - prev.size >= 0 ? '+' : ''}${size - prev.size}B) | 世界书 ${(pd.character_book?.entries || []).length}→${wb.length} | 正则 +[${addRx.join(',')}] -[${delRx.join(',')}]`);
+    console.log(`  ✅ [6/8] 前后 Diff: 体积 ${prev.size}→${size} (${size - prev.size >= 0 ? '+' : ''}${size - prev.size}B) | 世界书 ${(pd.character_book?.entries || []).length}→${wb.length} | 正则 +[${addRx.join(',')}] -[${delRx.join(',')}]`);
   } catch (e) {
-    console.log('  ⚠ [6/6] 参考旧卡解析跳过:', e.message);
+    console.log('  ⚠ [6/8] 参考旧卡解析跳过:', e.message);
   }
 } else {
-  console.log(`  ✅ [6/6] 产物摘要: ${isPng ? 'PNG(chara+ccv3一致)' : 'JSON'} | ${size}B | 世界书 ${wb.length} | 正则 ${regexes.length} | 脚本 ${scripts.length}`);
+  console.log(`  ✅ [6/8] 产物摘要: ${isPng ? 'PNG(chara+ccv3一致)' : 'JSON'} | ${size}B | 世界书 ${wb.length} | 正则 ${regexes.length} | 脚本 ${scripts.length}`);
 }
-console.log('🎉 全部 6 项发布校验门禁绿灯通过！\n');
+
+// ── [7/8] 安全基线与 ReDoS 扫描 ──
+const redosPattern = /\([^\r\n)]*[+*][^\r\n)]*\)[+*]/;
+for (const r of regexes) {
+  if (r.disabled) continue;
+  assert(!redosPattern.test(r.findRegex || ''), `正则 [${r.scriptName}] 含危险嵌套量词（ReDoS 风险）: ${r.findRegex}`);
+}
+const secWarnings = [];
+const allCodeBlocks = [
+  ...scripts.map((s) => ({ src: `脚本:${s.name}`, text: s.content || '' })),
+  ...regexes.map((r) => ({ src: `正则:${r.scriptName}`, text: r.replaceString || '' })),
+];
+for (const blk of allCodeBlocks) {
+  assert(!/document\.write(?:ln)?\s*\(/i.test(blk.text), `[${blk.src}] 禁止使用 document.write`);
+  assert(!/javascript\s*:/i.test(blk.text), `[${blk.src}] 禁止包含 javascript: 伪协议`);
+  assert(!/(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*["'][^"'\r\n]{8,}["']/i.test(blk.text), `[${blk.src}] 疑似硬编码敏感密钥字面量`);
+  if (/postMessage\s*\([\s\S]{0,200}?["']\*["']\s*\)/.test(blk.text)) secWarnings.push(`${blk.src}: postMessage 使用 '*' 通配域`);
+}
+console.log(`  ✅ [7/8] 安全基线与 ReDoS 扫描通过${secWarnings.length ? ` (提示 ${secWarnings.length} 条: ${secWarnings.join('; ')})` : ''}`);
+
+// ── [8/8] 常驻体积与性能预算卡控 ──
+const constantWbChars = wb.filter((e) => e.enabled !== false && e.constant).reduce((sum, e) => sum + (e.content || '').length, 0);
+const budget = cfg.budget || {};
+if (budget.maxConstantWbChars != null) {
+  assert(constantWbChars <= budget.maxConstantWbChars, `常驻蓝灯世界书超预算: ${constantWbChars} > ${budget.maxConstantWbChars} 字符`);
+}
+if (budget.maxTotalCardBytes != null) {
+  assert(size <= budget.maxTotalCardBytes, `成品包体积超预算: ${size} > ${budget.maxTotalCardBytes} B`);
+}
+if (budget.maxGrowthBytes != null && prevSize != null) {
+  const delta = size - prevSize;
+  assert(delta <= budget.maxGrowthBytes, `版本体积增量超预算: +${delta}B > +${budget.maxGrowthBytes}B`);
+}
+console.log(`  ✅ [8/8] 性能预算通过 (常驻蓝灯 ${constantWbChars} 字符 | 文件 ${size} B)`);
+console.log('🎉 全部 8 项发布校验门禁绿灯通过！\n');
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));

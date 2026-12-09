@@ -100,6 +100,7 @@ function main() {
   copyFile(path.join(SKILL_ROOT, 'scripts/sim/battle_sim.mjs'), path.join(outDir, 'scripts/sim/battle_sim.mjs'));
   copyFile(path.join(SKILL_ROOT, 'scripts/sim/example_duel.json'), path.join(outDir, 'scripts/sim/example_duel.json'));
   copyFile(path.join(SKILL_ROOT, 'scripts/build/regex_builder.mjs'), path.join(outDir, 'scripts/build/regex_builder.mjs'));
+  copyFile(path.join(SKILL_ROOT, 'scripts/build/kit_manager.mjs'), path.join(outDir, 'scripts/build/kit_manager.mjs'));
   copyFile(path.join(SKILL_ROOT, 'scripts/build/validate_card.mjs'), path.join(outDir, 'scripts/build/validate_card.mjs'));
   copyFile(path.join(SKILL_ROOT, 'scripts/build/pack_png.py'), path.join(outDir, 'scripts/build/pack_png.py'));
   copyFile(path.join(SKILL_ROOT, 'scripts/build/sync_repos.mjs'), path.join(outDir, 'scripts/build/sync_repos.mjs'));
